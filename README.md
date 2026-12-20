@@ -1,6 +1,6 @@
 # CJMCU-232H-based JTAG, SWD, and AVR Programmer
 
-This is a very popular module based on the FT232H chip made by CJMCU.
+CJMCU-232H is a popular breakout module made by CJMCU, based on the FTDI FT232H chip.
 You can use this module as a high-speed programmer for your embedded projects.
 I discovered that this module can be used as a JTAG and SWD programmer for ESP32 and STM32 microcontrollers.
 It can also be used as an ISP programmer for AVR microcontrollers.
@@ -9,34 +9,36 @@ This module might be used to program other microcontrollers, but no information 
 
 ![CJMCU-232H](https://user-images.githubusercontent.com/1549028/219136649-b83fe1e2-26ae-417c-9f38-46d55629f4f6.jpg)
 
-Any similar module/board based on FT233H/FT2232H which exposes `AD0`, `AD1`, `AD1`, and `AD3` pins can be used for this purpose.
+Any similar module/board based on FT232H/FT2232H that exposes the `AD0`, `AD1`, `AD2`, and `AD3` pins can be used for this purpose.
 
-**Note that voltage level of all I/Os is 3.3V but they are 5V-tolerant**
+**Note that the voltage level of all I/Os is 3.3V, but they are 5V-tolerant.**
 
 ![](CJMCU-FT232HQ-PROGRAMMER.png)
 
+Schematic: [PDF](CJMCU-FT232HQ-PROGRAMMER.pdf) · KiCad 10 project in [`project`](project).
+
 ### OpenOCD (for JTAG & SWD)
 
-Install `WinUSB` driver for FT232H using [Zadig](https://zadig.akeo.ie/):
+Install the `WinUSB` driver for FT232H using [Zadig](https://zadig.akeo.ie/):
 
 ![image](https://github.com/m3y54m/cjmcu-ft232hq-programmer/assets/1549028/73914f6c-b004-4c63-a077-9f024e4dcd16)
 
-For SWD connection use `-f interface/ftdi/ft232h-module-swd.cfg`, and for JTAG connection use `-f interface/ftdi/um232h.cfg -c "transport select jtag"`.
+For SWD connections, use `-f interface/ftdi/ft232h-module-swd.cfg`, and for JTAG connections, use `-f interface/ftdi/um232h.cfg -c "transport select jtag"`.
 
-**Example: Read STM32f103C8 (Blue-Pill board) flash:**
+**Example: Read STM32F103C8 (Blue-Pill board) flash:**
 
-For STM32f103C8 with 64KB of flash. Target is `board/stm32f103c8_blue_pill.cfg`. Size to read is `0x10000`. Read firmware from MCU and store it in a file named `firmware.bin` on your computer.
+For STM32F103C8 with 64KB of flash. Target is `board/stm32f103c8_blue_pill.cfg`. Size to read is `0x10000`. Read the firmware from the MCU and store it in a file named `firmware.bin` on your computer.
 
 ```bash
 openocd -f interface/ftdi/ft232h-module-swd.cfg -f board/stm32f103c8_blue_pill.cfg -c init -c "reset halt" -c "flash read_bank 0 firmware.bin 0 0x10000" -c "reset" -c shutdown
 ```
 
-**Example: Write STM32f103C8 (Blue-Pill board) flash:**
+**Example: Write STM32F103C8 (Blue-Pill board) flash:**
 
-For STM32f103C8 with 64KB of flash. Target is `board/stm32f103c8_blue_pill.cfg`. Write firmware from the file `firmware.bin` to the flash memory of the MCU.
+For STM32F103C8 with 64KB of flash. Target is `board/stm32f103c8_blue_pill.cfg`. Write the firmware from the file `firmware.bin` to the flash memory of the MCU.
 
 ```bash
-openocd -f interface/ftdi/ft232h-module-swd.cfg -f board/stm32f103c8_blue_pill.cfg  -c init -c "reset halt" -c "flash write_image erase firmware.bin 0x08000000" -c "reset" -c shutdown
+openocd -f interface/ftdi/ft232h-module-swd.cfg -f board/stm32f103c8_blue_pill.cfg -c init -c "reset halt" -c "flash write_image erase firmware.bin 0x08000000" -c "reset" -c shutdown
 ```
 
 Using with PlatformIO:
@@ -48,7 +50,7 @@ board = bluepill_f103c8_128k
 framework = arduino
 ; Upload options for FT232H USB-JTAG adapter in SWD Mode
 upload_protocol = custom
-upload_command = ${platformio.packages_dir}/tool-openocd/bin/openocd -s ${platformio.packages_dir}/tool-openocd/scripts -f interface/ftdi/ft232h-module-swd.cfg -f board/stm32f103c8_blue_pill.cfg -c "init" -c "reset halt" -c "flash write_image erase {$SOURCE} 0x08000000" -c "reset" -c "shutdown"
+upload_command = ${platformio.packages_dir}/tool-openocd/bin/openocd -s ${platformio.packages_dir}/tool-openocd/scripts -f interface/ftdi/ft232h-module-swd.cfg -f board/stm32f103c8_blue_pill.cfg -c "init" -c "reset halt" -c "flash write_image erase $SOURCE 0x08000000" -c "reset" -c "shutdown"
 ; Debug options for FT232H USB-JTAG adapter in SWD Mode
 debug_tool = custom
 debug_server =
@@ -63,7 +65,7 @@ debug_server =
 
 ### AVRDUDE / AVRDUDESS (for AVR ISP)
 
-Install default driver from FTDI. If you have installed `WinUSB` or `libusb` driver for FT232H, you should revert it to defalut driver:
+Install the default driver from FTDI. If you have installed the `WinUSB` or `libusb` driver for FT232H, you should revert it to the default driver:
 
 ![image](https://github.com/m3y54m/cjmcu-ft232hq-programmer/assets/1549028/0f4080d4-bdf3-4020-98c3-16edddfb809f)
 

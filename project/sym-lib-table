@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "cjmcu-ft232hq-programmer")(type "KiCad")(uri "${KIPRJMOD}/cjmcu-ft232hq-programmer.kicad_sym")(options "")(descr "Project symbols"))
+)
